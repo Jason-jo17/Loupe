@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Search, Play, Sparkles, Moon, Sun, Download, RefreshCw, Key, HelpCircle } from 'lucide-react';
+import { Search, Play, Sparkles, Moon, Sun, Download, RefreshCw, Key, HelpCircle, ShieldCheck } from 'lucide-react';
 import { useAuditStore } from '../store/auditStore';
 import { useSettingsStore } from '../store/settingsStore';
 
@@ -9,6 +9,7 @@ export const CommandPalette: React.FC = () => {
     setCommandPaletteOpen,
     runAudit,
     runDemoAudit,
+    runDogfoodAudit,
     setActiveTab,
     saveCurrentAsBaseline,
     setShortcutsOpen,
@@ -42,6 +43,16 @@ export const CommandPalette: React.FC = () => {
       icon: Sparkles,
       action: () => {
         runDemoAudit();
+        setCommandPaletteOpen(false);
+      },
+    },
+    {
+      id: 'dogfood-audit',
+      title: 'Run Loupe Dogfood Self-Audit',
+      subtitle: 'Audit Loupe itself using axe-core for WCAG 2.2 AA compliance',
+      icon: ShieldCheck,
+      action: () => {
+        runDogfoodAudit();
         setCommandPaletteOpen(false);
       },
     },

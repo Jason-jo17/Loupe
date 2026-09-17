@@ -8,6 +8,7 @@ import { ReportModal } from './components/ReportModal';
 import { CommandPalette } from './components/CommandPalette';
 import { ShortcutsModal } from './components/ShortcutsModal';
 import { SettingsModal } from './components/SettingsModal';
+import { RegionInspectorModal } from './components/RegionInspectorModal';
 import { useAuditStore } from './store/auditStore';
 import { useSettingsStore } from './store/settingsStore';
 import {
@@ -18,10 +19,11 @@ import {
   FileText,
   AlertCircle,
   Play,
+  CheckCircle2,
 } from 'lucide-react';
 
 export const App: React.FC = () => {
-  const { activeRun, activeTab, setActiveTab, runDemoAudit } = useAuditStore();
+  const { activeRun, activeTab, setActiveTab, runDemoAudit, dogfoodResult } = useAuditStore();
   const { theme } = useSettingsStore();
 
   useEffect(() => {
@@ -45,6 +47,38 @@ export const App: React.FC = () => {
 
       {/* Main Container */}
       <main className="mx-auto flex-1 w-full max-w-7xl p-6">
+        {/* Dogfood Self-Audit Certification Banner */}
+        {dogfoodResult && (
+          <div
+            className={`mb-6 flex items-center justify-between gap-3 rounded-xl border p-4 ${
+              dogfoodResult.passed
+                ? 'border-emerald-500/30 bg-emerald-50/70 text-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200'
+                : 'border-amber-500/30 bg-amber-50/70 text-amber-900 dark:bg-amber-950/30 dark:text-amber-200'
+            }`}
+            role="status"
+          >
+            <div className="flex items-center gap-3">
+              <div className={`flex h-8 w-8 items-center justify-center rounded-lg ${
+                dogfoodResult.passed ? 'bg-emerald-600 text-white' : 'bg-amber-600 text-white'
+              }`}>
+                {dogfoodResult.passed ? <CheckCircle2 className="h-5 w-5" /> : <AlertCircle className="h-5 w-5" />}
+              </div>
+              <div>
+                <h3 className="font-bold text-sm">
+                  {dogfoodResult.passed
+                    ? 'Loupe Self-Audit Passed: Certified WCAG 2.2 Level AA'
+                    : `Loupe Self-Audit: ${dogfoodResult.violationsCount} Issues Identified`}
+                </h3>
+                <p className="text-xs opacity-90">
+                  {dogfoodResult.passed
+                    ? 'Loupe dogfooded its own interface DOM with axe-core. Zero automated accessibility violations found.'
+                    : `Axe-core identified: ${dogfoodResult.violations.map((v) => `${v.ruleId} on ${v.selector}`).slice(0, 4).join(' • ')}`}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Error Alert */}
         {activeRun?.status === 'failed' && activeRun.error && (
           <div className="mb-6 flex items-start gap-3 rounded-xl border border-red-500/30 bg-red-50/80 p-4 text-red-900 dark:bg-red-950/40 dark:text-red-200" role="alert">
@@ -95,21 +129,21 @@ export const App: React.FC = () => {
 
             <div className="mt-12 grid max-w-3xl grid-cols-1 md:grid-cols-3 gap-6 text-left">
               <div className="rounded-xl border border-surface-border bg-surface-sunken p-4">
-                <div className="text-brand-600 font-bold text-xs uppercase tracking-wider mb-1">Matrix Capture</div>
+                <div className="text-teal-700 dark:text-teal-400 font-bold text-xs uppercase tracking-wider mb-1">Matrix Capture</div>
                 <div className="font-semibold text-sm">3 Viewports × 2 Themes</div>
-                <p className="mt-1 text-xs text-zinc-500">Mobile, Tablet, and Desktop across Light and Dark color schemes.</p>
+                <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-300">Mobile, Tablet, and Desktop across Light and Dark color schemes.</p>
               </div>
 
               <div className="rounded-xl border border-surface-border bg-surface-sunken p-4">
-                <div className="text-brand-600 font-bold text-xs uppercase tracking-wider mb-1">Accessibility</div>
+                <div className="text-teal-700 dark:text-teal-400 font-bold text-xs uppercase tracking-wider mb-1">Accessibility</div>
                 <div className="font-semibold text-sm">axe-core WCAG 2.2 AA</div>
-                <p className="mt-1 text-xs text-zinc-500">Rule IDs, severity tags, exact selectors, and fix suggestions.</p>
+                <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-300">Rule IDs, severity tags, exact selectors, and fix suggestions.</p>
               </div>
 
               <div className="rounded-xl border border-surface-border bg-surface-sunken p-4">
-                <div className="text-brand-600 font-bold text-xs uppercase tracking-wider mb-1">Regression</div>
+                <div className="text-teal-700 dark:text-teal-400 font-bold text-xs uppercase tracking-wider mb-1">Regression</div>
                 <div className="font-semibold text-sm">Pixel + Region Diffs</div>
-                <p className="mt-1 text-xs text-zinc-500">odiff-style bounding box clustering with configurable threshold gates.</p>
+                <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-300">odiff-style bounding box clustering with configurable threshold gates.</p>
               </div>
             </div>
           </div>
@@ -119,7 +153,7 @@ export const App: React.FC = () => {
         {activeRun && (
           <div className="space-y-6">
             {/* Tab Navigation */}
-            <div className="flex overflow-x-auto gap-2 border-b border-surface-border pb-1">
+            <div className="flex overflow-x-auto gap-2 border-b border-surface-border pb-1" role="tablist">
               <TabButton
                 active={activeTab === 'matrix'}
                 onClick={() => setActiveTab('matrix')}
@@ -133,7 +167,7 @@ export const App: React.FC = () => {
                 icon={<ShieldAlert className="h-4 w-4" />}
                 label="Accessibility (axe)"
                 badge={activeRun.findings.length > 0 ? `${activeRun.findings.length}` : '0'}
-                badgeColor={activeRun.findings.length > 0 ? 'bg-amber-500 text-white' : 'bg-emerald-500 text-white'}
+                badgeColor={activeRun.findings.length > 0 ? 'bg-amber-800 text-white' : 'bg-emerald-700 text-white'}
               />
               <TabButton
                 active={activeTab === 'diff'}
@@ -141,7 +175,7 @@ export const App: React.FC = () => {
                 icon={<Layers className="h-4 w-4" />}
                 label="Visual Regression"
                 badge={hasDiffViolation ? 'FAIL' : 'PASS'}
-                badgeColor={hasDiffViolation ? 'bg-red-500 text-white' : 'bg-emerald-500 text-white'}
+                badgeColor={hasDiffViolation ? 'bg-red-700 text-white' : 'bg-emerald-700 text-white'}
               />
               <TabButton
                 active={activeTab === 'critique'}
@@ -171,11 +205,11 @@ export const App: React.FC = () => {
       </main>
 
       {/* Footer */}
-      <footer className="mt-auto border-t border-surface-border bg-surface px-6 py-4 text-center text-xs text-zinc-500">
+      <footer className="mt-auto border-t border-surface-border bg-surface px-6 py-4 text-center text-xs text-zinc-600 dark:text-zinc-300">
         <div className="mx-auto flex max-w-7xl items-center justify-between">
           <span>Loupe Studio • Local-first, Privacy-first, Zero Telemetry • Dual-licensed MIT/Apache-2.0</span>
           <div className="flex items-center gap-3">
-            <kbd className="rounded bg-surface-sunken px-2 py-0.5 font-mono text-[10px] text-zinc-500 border border-surface-border">
+            <kbd className="rounded bg-surface-sunken px-2 py-0.5 font-mono text-[10px] text-zinc-700 dark:text-zinc-300 border border-surface-border">
               Cmd/Ctrl + K
             </kbd>
             <span>Command Palette</span>
@@ -187,6 +221,7 @@ export const App: React.FC = () => {
       <CommandPalette />
       <ShortcutsModal />
       <SettingsModal />
+      <RegionInspectorModal />
     </div>
   );
 };
@@ -202,17 +237,19 @@ interface TabButtonProps {
 
 const TabButton: React.FC<TabButtonProps> = ({ active, onClick, icon, label, badge, badgeColor }) => (
   <button
+    role="tab"
+    aria-selected={active}
     onClick={onClick}
     className={`flex items-center gap-2 whitespace-nowrap border-b-2 px-4 py-3 text-xs font-bold transition-all ${
       active
-        ? 'border-brand-600 text-brand-600 dark:border-brand-400 dark:text-brand-400'
-        : 'border-transparent text-zinc-500 hover:border-zinc-300 hover:text-zinc-800 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-zinc-200'
+        ? 'border-teal-700 text-teal-800 dark:border-teal-400 dark:text-teal-300'
+        : 'border-transparent text-zinc-600 hover:border-zinc-400 hover:text-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-500 dark:hover:text-zinc-100'
     }`}
   >
     {icon}
     <span>{label}</span>
     {badge && (
-      <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${badgeColor || 'bg-surface-sunken text-zinc-600 dark:text-zinc-300'}`}>
+      <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${badgeColor || 'bg-surface-sunken text-zinc-800 dark:text-zinc-200 border border-surface-border'}`}>
         {badge}
       </span>
     )}

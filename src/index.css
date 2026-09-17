@@ -7,11 +7,11 @@
   --color-surface: #ffffff;
   --color-surface-elevated: #ffffff;
   --color-surface-sunken: #f1f5f9;
-  --color-surface-border: #e2e8f0;
-  --color-text-primary: #0f172a;
-  --color-text-secondary: #475569;
-  --color-text-muted: #64748b;
-  --ring-focus: #0d9488;
+  --color-surface-border: #cbd5e1;
+  --color-text-primary: #09090b;
+  --color-text-secondary: #334155;
+  --color-text-muted: #475569;
+  --ring-focus: #0f766e;
 }
 
 .dark {
@@ -19,11 +19,11 @@
   --color-surface: #121215;
   --color-surface-elevated: #18181b;
   --color-surface-sunken: #0c0c0e;
-  --color-surface-border: #27272a;
-  --color-text-primary: #f4f4f5;
-  --color-text-secondary: #a1a1aa;
-  --color-text-muted: #71717a;
-  --ring-focus: #14b8a6;
+  --color-surface-border: #3f3f46;
+  --color-text-primary: #fafafa;
+  --color-text-secondary: #e4e4e7;
+  --color-text-muted: #a1a1aa;
+  --ring-focus: #2dd4bf;
 }
 
 @layer base {

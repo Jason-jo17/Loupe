@@ -31,23 +31,25 @@ export const VisualDiff: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-surface-border bg-surface p-4">
         <div>
           <h2 className="text-base font-bold text-zinc-900 dark:text-zinc-100">Visual Regression (pixelmatch + odiff clustering)</h2>
-          <p className="text-xs text-zinc-500">Compares current screenshots against baseline snapshots with bounding-box highlights.</p>
+          <p className="text-xs text-zinc-600 dark:text-zinc-300">Compares current screenshots against baseline snapshots with bounding-box highlights.</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
           {/* Threshold input */}
           <div className="flex items-center gap-2 rounded-lg border border-surface-border bg-surface-sunken px-3 py-1.5 text-xs">
-            <span className="text-zinc-500">Gate Threshold:</span>
+            <label htmlFor="gate-threshold-input" className="text-zinc-700 dark:text-zinc-300 font-medium">Gate Threshold:</label>
             <input
+              id="gate-threshold-input"
               type="number"
               step="0.05"
               min="0"
               max="10"
+              aria-label="Visual regression diff threshold percentage"
               value={diffThresholdPercent}
               onChange={(e) => setDiffThresholdPercent(parseFloat(e.target.value) || 0.2)}
-              className="w-16 rounded bg-surface px-1.5 py-0.5 text-center font-mono font-bold border border-surface-border"
+              className="w-16 rounded bg-surface px-1.5 py-0.5 text-center font-mono font-bold border border-surface-border text-zinc-900 dark:text-zinc-100"
             />
-            <span className="font-medium">%</span>
+            <span className="font-medium text-zinc-700 dark:text-zinc-300">%</span>
           </div>
 
           <button
@@ -188,7 +190,7 @@ export const VisualDiff: React.FC = () => {
         <div className="rounded-xl border border-surface-border bg-surface p-8 text-center">
           <CheckCircle className="mx-auto mb-3 h-10 w-10 text-emerald-500" />
           <h3 className="font-semibold text-zinc-800 dark:text-zinc-200">Baseline Snapshot Established</h3>
-          <p className="mt-1 text-sm text-zinc-500">
+          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-300">
             This snapshot has been stored as the ground-truth baseline. Subsequent runs will compare pixel diffs against this image.
           </p>
         </div>

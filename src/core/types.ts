@@ -68,6 +68,13 @@ export interface HeuristicCritique {
   recommendation: string;
 }
 
+export interface DogfoodResult {
+  timestamp: string;
+  violationsCount: number;
+  passed: boolean;
+  violations: AxeFinding[];
+}
+
 export interface AuditRun {
   id: string;
   targetUrl: string;
@@ -80,6 +87,7 @@ export interface AuditRun {
   findings: AxeFinding[];
   visualDiffs: Record<string, VisualDiffResult>; // keyed by capture id / deterministic name
   aiCritiques: HeuristicCritique[];
+  dogfoodResult?: DogfoodResult;
   error?: string;
 }
 

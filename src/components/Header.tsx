@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Search, Play, Sparkles, Moon, Sun, Settings, HelpCircle, AlertCircle } from 'lucide-react';
+import { Search, Play, Sparkles, Moon, Sun, Settings, HelpCircle, AlertCircle, ShieldCheck, CheckCircle2 } from 'lucide-react';
 import { useAuditStore } from '../store/auditStore';
 import { useSettingsStore } from '../store/settingsStore';
 
@@ -9,12 +9,15 @@ export const Header: React.FC = () => {
     setTargetUrl,
     runAudit,
     runDemoAudit,
+    runDogfoodAudit,
+    dogfoodResult,
     activeRun,
     setShortcutsOpen,
     setSettingsOpen,
     isSimulatingVisualShift,
     toggleSimulateVisualShift,
   } = useAuditStore();
+  const [isDogfooding, setIsDogfooding] = useState(false);
 
   const { theme, setTheme } = useSettingsStore();
   const [urlError, setUrlError] = useState<string | null>(null);
@@ -47,11 +50,11 @@ export const Header: React.FC = () => {
           <div>
             <div className="flex items-center gap-2">
               <span className="font-bold tracking-tight text-lg">Loupe</span>
-              <span className="rounded bg-brand-50 px-1.5 py-0.5 text-xs font-semibold text-brand-700 dark:bg-brand-700/20 dark:text-brand-300">
+              <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-xs font-semibold text-zinc-100 dark:bg-zinc-800 dark:text-zinc-100">
                 STUDIO v0.1
               </span>
             </div>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">Local-first web & a11y audit</p>
+            <p className="text-xs text-zinc-600 dark:text-zinc-300">Local-first web & a11y audit</p>
           </div>
         </div>
 
@@ -65,14 +68,14 @@ export const Header: React.FC = () => {
               value={targetUrl}
               onChange={handleUrlChange}
               placeholder="Enter URL to audit (e.g. http://localhost:3000)..."
-              className={`w-full rounded-lg border bg-surface-sunken px-4 py-2 text-sm text-zinc-900 transition-colors placeholder:text-zinc-400 focus:outline-none dark:text-zinc-100 ${
+              className={`w-full rounded-lg border bg-surface-sunken px-4 py-2 text-sm text-zinc-900 transition-colors placeholder:text-zinc-500 focus:outline-none dark:text-zinc-100 ${
                 urlError ? 'border-red-500 focus:border-red-500' : 'border-surface-border'
               }`}
               aria-invalid={!!urlError}
               aria-describedby={urlError ? "url-error-msg" : undefined}
             />
             {urlError && (
-              <div id="url-error-msg" className="absolute -bottom-5 left-1 flex items-center gap-1 text-[11px] text-red-500" role="alert">
+              <div id="url-error-msg" className="absolute -bottom-5 left-1 flex items-center gap-1 text-[11px] text-red-600 dark:text-red-400 font-medium" role="alert">
                 <AlertCircle className="h-3 w-3" />
                 {urlError}
               </div>
@@ -82,7 +85,7 @@ export const Header: React.FC = () => {
           <button
             onClick={() => runAudit()}
             disabled={isRunning || !!urlError}
-            className="flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:bg-brand-700 disabled:opacity-50"
+            className="flex items-center gap-2 rounded-lg bg-teal-700 px-4 py-2 text-sm font-bold text-white shadow-sm transition-all hover:bg-teal-800 disabled:opacity-50"
             aria-label="Run automated audit against target URL"
           >
             <Play className={`h-4 w-4 ${isRunning ? 'animate-spin' : ''}`} />
@@ -92,16 +95,44 @@ export const Header: React.FC = () => {
           <button
             onClick={() => runDemoAudit()}
             disabled={isRunning}
-            className="flex items-center gap-2 rounded-lg border border-brand-500/30 bg-brand-50/50 px-4 py-2 text-sm font-semibold text-brand-700 transition-all hover:bg-brand-100 dark:bg-brand-700/10 dark:text-brand-300 dark:hover:bg-brand-700/20"
+            className="flex items-center gap-2 rounded-lg border border-surface-border bg-surface-sunken px-4 py-2 text-sm font-semibold text-zinc-800 transition-all hover:bg-surface-border dark:text-zinc-200"
             title="Run one-click demo audit on bundled sample page with seeded WCAG 2.2 AA issues"
           >
-            <Sparkles className="h-4 w-4 text-brand-600" />
+            <Sparkles className="h-4 w-4 text-teal-600 dark:text-teal-400" />
             <span className="hidden sm:inline">Demo Audit</span>
           </button>
         </div>
 
         {/* Global Controls */}
         <div className="flex items-center gap-2">
+          {/* Dogfood Loupe Self-Audit */}
+          <button
+            onClick={async () => {
+              setIsDogfooding(true);
+              await runDogfoodAudit();
+              setIsDogfooding(false);
+            }}
+            disabled={isDogfooding}
+            className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-all ${
+              dogfoodResult?.passed
+                ? 'border-emerald-600 bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100'
+                : 'border-surface-border text-zinc-800 hover:bg-surface-sunken dark:text-zinc-200'
+            }`}
+            title="Dogfooding: Run axe-core WCAG 2.2 AA audit directly on Loupe itself"
+          >
+            {dogfoodResult?.passed ? (
+              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-300" />
+            ) : (
+              <ShieldCheck className={`h-3.5 w-3.5 text-teal-600 ${isDogfooding ? 'animate-spin' : ''}`} />
+            )}
+            <span>
+              {isDogfooding
+                ? 'Dogfooding...'
+                : dogfoodResult?.passed
+                ? 'Loupe: WCAG 2.2 AA Pass'
+                : 'Dogfood Loupe'}
+            </span>
+          </button>
           {/* Visual Shift Toggle for Regression Testing */}
           <button
             onClick={toggleSimulateVisualShift}

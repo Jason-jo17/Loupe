@@ -1,6 +1,7 @@
 import { create } from 'zustand';
-import { AxeFinding, AuditRun, CaptureItem } from '../core/types';
+import { AxeFinding, AuditRun, CaptureItem, DogfoodResult } from '../core/types';
 import { runAxeScanOnHtmlString } from '../core/a11y/scanner';
+import { runDogfoodAxeScan } from '../core/a11y/dogfood';
 import { captureViewportMatrix } from '../core/capture/runner';
 import { computeVisualDiff } from '../core/diff/engine';
 import { getSimulatedCritique, requestVisionCritique } from '../core/ai/adapters';
@@ -14,6 +15,7 @@ interface AuditState {
   history: AuditRun[];
   baselines: Record<string, string>; // deterministicName -> dataUrl
   selectedFinding: AxeFinding | null;
+  dogfoodResult: DogfoodResult | null;
   activeTab: 'matrix' | 'a11y' | 'diff' | 'critique' | 'report';
   commandPaletteOpen: boolean;
   shortcutsOpen: boolean;
@@ -22,6 +24,8 @@ interface AuditState {
 
   setTargetUrl: (url: string) => void;
   setRoutes: (routes: string[]) => void;
+  addRoute: (route: string) => void;
+  removeRoute: (route: string) => void;
   setActiveRoute: (route: string) => void;
   setActiveTab: (tab: 'matrix' | 'a11y' | 'diff' | 'critique' | 'report') => void;
   setSelectedFinding: (finding: AxeFinding | null) => void;
@@ -32,6 +36,7 @@ interface AuditState {
 
   runAudit: (targetUrlOverride?: string) => Promise<void>;
   runDemoAudit: () => Promise<void>;
+  runDogfoodAudit: () => Promise<void>;
   saveCurrentAsBaseline: () => void;
 }
 
@@ -43,6 +48,7 @@ export const useAuditStore = create<AuditState>((set, get) => ({
   history: [],
   baselines: {},
   selectedFinding: null,
+  dogfoodResult: null,
   activeTab: 'matrix',
   commandPaletteOpen: false,
   shortcutsOpen: false,
@@ -51,6 +57,20 @@ export const useAuditStore = create<AuditState>((set, get) => ({
 
   setTargetUrl: (targetUrl) => set({ targetUrl }),
   setRoutes: (routes) => set({ routes }),
+  addRoute: (route) => {
+    const trimmed = route.trim();
+    if (!trimmed) return;
+    const normalized = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+    const current = get().routes;
+    if (!current.includes(normalized)) {
+      set({ routes: [...current, normalized] });
+    }
+  },
+  removeRoute: (route) => {
+    const current = get().routes;
+    if (current.length <= 1) return;
+    set({ routes: current.filter((r) => r !== route) });
+  },
   setActiveRoute: (activeRoute) => set({ activeRoute }),
   setActiveTab: (activeTab) => set({ activeTab }),
   setSelectedFinding: (selectedFinding) => set({ selectedFinding }),
@@ -93,6 +113,15 @@ export const useAuditStore = create<AuditState>((set, get) => ({
     }
 
     await executeAuditPipeline('Bundled Demo (sample-site)', sampleHtml, set, get);
+  },
+
+  runDogfoodAudit: async () => {
+    try {
+      const result = await runDogfoodAxeScan();
+      set({ dogfoodResult: result });
+    } catch (e: any) {
+      console.error('Dogfood audit failed:', e);
+    }
   },
 
   runAudit: async (targetUrlOverride?: string) => {

@@ -14,7 +14,7 @@ export const CaptureMatrix: React.FC = () => {
       <div className="flex h-64 flex-col items-center justify-center rounded-xl border border-dashed border-surface-border p-8 text-center">
         <Monitor className="mb-3 h-10 w-10 text-zinc-400" />
         <h3 className="font-semibold text-zinc-800 dark:text-zinc-200">No Captures Generated Yet</h3>
-        <p className="mt-1 text-sm text-zinc-500">Run an audit or click "Demo Audit" to capture the multi-viewport matrix.</p>
+        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-300">Run an audit or click "Demo Audit" to capture the multi-viewport matrix.</p>
       </div>
     );
   }
@@ -31,7 +31,7 @@ export const CaptureMatrix: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-surface-border bg-surface p-4">
         <div>
           <h2 className="text-base font-bold text-zinc-900 dark:text-zinc-100">Capture Matrix (3 Viewports × 2 Themes)</h2>
-          <p className="text-xs text-zinc-500">Deterministic screenshots saved per route with device-accurate viewports.</p>
+          <p className="text-xs text-zinc-600 dark:text-zinc-300">Deterministic screenshots saved per route with device-accurate viewports.</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -40,7 +40,7 @@ export const CaptureMatrix: React.FC = () => {
             <button
               onClick={() => setSelectedViewport('all')}
               className={`rounded px-2.5 py-1 font-medium transition-all ${
-                selectedViewport === 'all' ? 'bg-surface shadow text-brand-700 dark:text-brand-300' : 'text-zinc-500'
+                selectedViewport === 'all' ? 'bg-surface shadow text-teal-800 dark:text-teal-300' : 'text-zinc-700 dark:text-zinc-300'
               }`}
             >
               All Viewports
