@@ -1,0 +1,36 @@
+name: Loupe CI & Quality Gates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  audit-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run TypeScript check
+        run: npm run typecheck
+
+      - name: Run Loupe Headless Audit Gate
+        run: node cli/loupe-ci.js run sample-config.yaml
+
+      - name: Upload Loupe Audit Report Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: loupe-audit-report
+          path: reports/

@@ -1,0 +1,203 @@
+import { AuditRun } from '../types';
+
+export function generateStableJsonReport(run: AuditRun): string {
+  const schema = {
+    $schema: 'https://loupe.studio/schemas/v1/audit-report.json',
+    generator: 'Loupe v0.1.0',
+    generatedAt: new Date().toISOString(),
+    target: {
+      url: run.targetUrl,
+      routes: run.routes,
+      activeRoute: run.activeRoute,
+    },
+    summary: {
+      totalCaptures: run.captures.length,
+      totalFindings: run.findings.length,
+      criticalFindings: run.findings.filter((f) => f.impact === 'critical').length,
+      seriousFindings: run.findings.filter((f) => f.impact === 'serious').length,
+      moderateFindings: run.findings.filter((f) => f.impact === 'moderate').length,
+      minorFindings: run.findings.filter((f) => f.impact === 'minor').length,
+      visualDiffPass: Object.values(run.visualDiffs).every((d) => d.passed),
+      heuristicCritiquesCount: run.aiCritiques.length,
+    },
+    findings: run.findings.map((f) => ({
+      id: f.id,
+      ruleId: f.ruleId,
+      impact: f.impact,
+      description: f.description,
+      help: f.help,
+      helpUrl: f.helpUrl,
+      selector: f.selector,
+      html: f.html,
+      boundingBox: f.boundingBox,
+    })),
+    visualDiffs: Object.entries(run.visualDiffs).map(([name, diff]) => ({
+      name,
+      diffPercentage: diff.diffPercentage,
+      diffPixels: diff.diffPixels,
+      totalPixels: diff.totalPixels,
+      passed: diff.passed,
+      threshold: diff.threshold,
+      regionsCount: diff.regionGroups.length,
+    })),
+    heuristicCritiques: run.aiCritiques.map((c) => ({
+      id: c.id,
+      heuristic: c.heuristic,
+      severity: c.severity,
+      title: c.title,
+      observation: c.observation,
+      recommendation: c.recommendation,
+    })),
+    captures: run.captures.map((c) => ({
+      id: c.id,
+      deterministicName: c.deterministicName,
+      viewport: c.viewport,
+      theme: c.theme,
+      timestamp: c.timestamp,
+      // Omit heavy dataUrl in JSON metadata or include if specifically requested
+    })),
+  };
+
+  return JSON.stringify(schema, null, 2);
+}
+
+export function generateSelfContainedHtmlReport(run: AuditRun): string {
+  const jsonSummary = generateStableJsonReport(run);
+  const data = JSON.parse(jsonSummary);
+
+  const findingsListHtml = run.findings.length === 0 
+    ? `<div style="padding: 24px; text-align: center; color: #10b981; font-weight: bold; background: #ecfdf5; border-radius: 8px;">
+        ✓ Zero accessibility violations detected! WCAG 2.2 AA compliant.
+       </div>`
+    : run.findings.map((f) => `
+      <div style="border: 1px solid #e4e4e7; border-radius: 8px; padding: 16px; margin-bottom: 12px; background: #ffffff;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <div>
+            <span style="display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; text-transform: uppercase; ${getImpactBadgeStyle(f.impact)}">${f.impact}</span>
+            <strong style="margin-left: 8px; font-family: monospace;">${f.ruleId}</strong>
+          </div>
+          <a href="${f.helpUrl}" target="_blank" style="color: #0284c7; font-size: 12px; text-decoration: underline;">Rule Docs ↗</a>
+        </div>
+        <p style="margin: 4px 0 8px 0; font-size: 14px; color: #18181b;">${f.description}</p>
+        <code style="display: block; background: #f4f4f5; padding: 8px; border-radius: 4px; font-size: 12px; overflow-x: auto; color: #09090b;">${escapeHtml(f.html)}</code>
+        <div style="margin-top: 6px; font-size: 12px; color: #71717a;">Selector: <code style="color: #0d9488;">${escapeHtml(f.selector)}</code></div>
+      </div>
+    `).join('');
+
+  const critiquesListHtml = run.aiCritiques.length === 0
+    ? `<div style="padding: 16px; color: #71717a; font-style: italic;">No BYOK AI critique run or key omitted.</div>`
+    : run.aiCritiques.map((c) => `
+      <div style="border: 1px solid #e4e4e7; border-radius: 8px; padding: 16px; margin-bottom: 12px; background: #fafafa;">
+        <div style="font-size: 12px; font-weight: 600; color: #0f766e; text-transform: uppercase; margin-bottom: 4px;">${escapeHtml(c.heuristic)}</div>
+        <h4 style="margin: 0 0 8px 0; font-size: 15px;">${escapeHtml(c.title)}</h4>
+        <p style="margin: 0 0 8px 0; font-size: 13px; color: #3f3f46;"><strong>Observation:</strong> ${escapeHtml(c.observation)}</p>
+        <p style="margin: 0; font-size: 13px; color: #047857;"><strong>Fix:</strong> ${escapeHtml(c.recommendation)}</p>
+      </div>
+    `).join('');
+
+  const capturesGalleryHtml = run.captures.map((c) => `
+    <div style="border: 1px solid #e4e4e7; border-radius: 8px; overflow: hidden; background: #ffffff;">
+      <div style="padding: 8px 12px; background: #f4f4f5; font-size: 12px; font-weight: 600; border-bottom: 1px solid #e4e4e7; display: flex; justify-content: space-between;">
+        <span>${c.viewport.name} (${c.viewport.width}×${c.viewport.height})</span>
+        <span style="text-transform: capitalize; color: #71717a;">${c.theme}</span>
+      </div>
+      <img src="${c.dataUrl}" alt="${c.deterministicName}" style="width: 100%; height: auto; display: block; max-height: 400px; object-fit: contain; background: #000;" />
+      <div style="padding: 6px 12px; font-size: 10px; font-family: monospace; color: #71717a;">${c.deterministicName}</div>
+    </div>
+  `).join('');
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Loupe Audit Report — ${escapeHtml(run.targetUrl)}</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; padding: 24px; line-height: 1.5; }
+    .container { max-width: 1200px; margin: 0 auto; }
+    .header { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; margin-bottom: 24px; }
+    .stats { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 16px; }
+    .stat-pill { background: #f1f5f9; padding: 12px 18px; border-radius: 8px; flex: 1; min-width: 140px; text-align: center; }
+    .stat-val { font-size: 24px; font-weight: bold; color: #0d9488; }
+    .stat-lbl { font-size: 12px; color: #64748b; margin-top: 4px; }
+    .section { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; margin-bottom: 24px; }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    h2 { margin-top: 0; border-bottom: 2px solid #f1f5f9; padding-bottom: 12px; font-size: 18px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <h1 style="margin: 0 0 4px 0; font-size: 24px; color: #0f766e;">Loupe Audit Report</h1>
+          <div style="font-size: 14px; color: #64748b;">Target: <a href="${escapeHtml(run.targetUrl)}" style="color: #0284c7;">${escapeHtml(run.targetUrl)}</a></div>
+        </div>
+        <div style="text-align: right; font-size: 12px; color: #64748b;">
+          Generated: ${new Date().toLocaleString()}<br>
+          Loupe v0.1.0 Offline Standalone Report
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat-pill">
+          <div class="stat-val">${data.summary.totalFindings}</div>
+          <div class="stat-lbl">a11y Violations</div>
+        </div>
+        <div class="stat-pill">
+          <div class="stat-val" style="color: ${data.summary.criticalFindings > 0 ? '#ef4444' : '#10b981'};">${data.summary.criticalFindings}</div>
+          <div class="stat-lbl">Critical a11y</div>
+        </div>
+        <div class="stat-pill">
+          <div class="stat-val">${data.summary.totalCaptures}</div>
+          <div class="stat-lbl">Matrix Screenshots</div>
+        </div>
+        <div class="stat-pill">
+          <div class="stat-val" style="color: ${data.summary.visualDiffPass ? '#10b981' : '#f97316'};">${data.summary.visualDiffPass ? 'PASS' : 'FAIL'}</div>
+          <div class="stat-lbl">Visual Diff Gate</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Automated Accessibility Checks (axe-core WCAG 2.2 AA)</h2>
+      ${findingsListHtml}
+    </div>
+
+    <div class="section">
+      <h2>BYOK Heuristic UX Critiques</h2>
+      ${critiquesListHtml}
+    </div>
+
+    <div class="section">
+      <h2>Multi-Viewport & Theme Capture Matrix (Inline Screenshots)</h2>
+      <div class="gallery">
+        ${capturesGalleryHtml}
+      </div>
+    </div>
+  </div>
+</body>
+</html>`;
+}
+
+function getImpactBadgeStyle(impact: string): string {
+  switch (impact) {
+    case 'critical':
+      return 'background: #fee2e2; color: #991b1b;';
+    case 'serious':
+      return 'background: #ffedd5; color: #9a3412;';
+    case 'moderate':
+      return 'background: #fef9c3; color: #854d0e;';
+    default:
+      return 'background: #e0f2fe; color: #075985;';
+  }
+}
+
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}

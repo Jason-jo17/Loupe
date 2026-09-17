@@ -1,0 +1,24 @@
+# Loupe Audit Configuration
+target:
+  url: "http://localhost:5173/sample-site/"
+  routes:
+    - "/"
+
+viewports:
+  - id: mobile
+    width: 375
+    height: 812
+  - id: tablet
+    width: 768
+    height: 1024
+  - id: desktop
+    width: 1440
+    height: 900
+
+themes:
+  - light
+  - dark
+
+gates:
+  diff_threshold_percent: 0.20 # Fail if pixel diff exceeds 0.20%
+  fail_on_critical_a11y: true # Fail if any WCAG 2.2 AA critical violation detected
