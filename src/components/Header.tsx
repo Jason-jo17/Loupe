@@ -1,5 +1,18 @@
 import React, { useState } from 'react';
-import { Search, Play, Sparkles, Moon, Sun, Settings, HelpCircle, AlertCircle, ShieldCheck, CheckCircle2 } from 'lucide-react';
+import {
+  Search,
+  Play,
+  Sparkles,
+  Moon,
+  Sun,
+  Settings,
+  HelpCircle,
+  AlertCircle,
+  ShieldCheck,
+  CheckCircle2,
+  History,
+  Globe,
+} from 'lucide-react';
 import { useAuditStore } from '../store/auditStore';
 import { useSettingsStore } from '../store/settingsStore';
 
@@ -14,6 +27,10 @@ export const Header: React.FC = () => {
     activeRun,
     setShortcutsOpen,
     setSettingsOpen,
+    setHistoryOpen,
+    setRouteManagerOpen,
+    history,
+    routes,
     isSimulatingVisualShift,
     toggleSimulateVisualShift,
   } = useAuditStore();
@@ -145,6 +162,28 @@ export const Header: React.FC = () => {
           >
             <span className={`h-2 w-2 rounded-full ${isSimulatingVisualShift ? 'bg-red-500 animate-pulse' : 'bg-zinc-400'}`} />
             {isSimulatingVisualShift ? 'Visual Shift: ON' : 'Visual Shift: OFF'}
+          </button>
+
+          {/* Route Manager */}
+          <button
+            onClick={() => setRouteManagerOpen(true)}
+            className="flex items-center gap-1.5 rounded-lg border border-surface-border px-2.5 py-1.5 text-xs font-semibold text-zinc-800 hover:bg-surface-sunken dark:text-zinc-200"
+            title="Route Manager: Configure application routes to crawl"
+            aria-label="Route Manager"
+          >
+            <Globe className="h-4 w-4 text-teal-700 dark:text-teal-400" />
+            <span className="hidden lg:inline">Routes ({routes.length})</span>
+          </button>
+
+          {/* Audit History */}
+          <button
+            onClick={() => setHistoryOpen(true)}
+            className="flex items-center gap-1.5 rounded-lg border border-surface-border px-2.5 py-1.5 text-xs font-semibold text-zinc-800 hover:bg-surface-sunken dark:text-zinc-200"
+            title="Audit Run History: View and reload previous audit runs"
+            aria-label="Audit Run History"
+          >
+            <History className="h-4 w-4 text-teal-700 dark:text-teal-400" />
+            <span className="hidden lg:inline">History ({history.length})</span>
           </button>
 
           {/* Theme Toggle */}

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Search, Play, Sparkles, Moon, Sun, Download, RefreshCw, Key, HelpCircle, ShieldCheck } from 'lucide-react';
+import { Search, Play, Sparkles, Moon, Sun, Download, RefreshCw, Key, HelpCircle, ShieldCheck, Globe, History } from 'lucide-react';
 import { useAuditStore } from '../store/auditStore';
 import { useSettingsStore } from '../store/settingsStore';
 
@@ -14,6 +14,8 @@ export const CommandPalette: React.FC = () => {
     saveCurrentAsBaseline,
     setShortcutsOpen,
     setSettingsOpen,
+    setHistoryOpen,
+    setRouteManagerOpen,
   } = useAuditStore();
 
   const { theme, setTheme } = useSettingsStore();
@@ -133,6 +135,26 @@ export const CommandPalette: React.FC = () => {
       icon: Key,
       action: () => {
         setSettingsOpen(true);
+        setCommandPaletteOpen(false);
+      },
+    },
+    {
+      id: 'open-routes',
+      title: 'Open Route Manager',
+      subtitle: 'Configure and audit multiple application routes',
+      icon: Globe,
+      action: () => {
+        setRouteManagerOpen(true);
+        setCommandPaletteOpen(false);
+      },
+    },
+    {
+      id: 'open-history',
+      title: 'Open Audit Run History',
+      subtitle: 'Browse and reload previous local audit results',
+      icon: History,
+      action: () => {
+        setHistoryOpen(true);
         setCommandPaletteOpen(false);
       },
     },

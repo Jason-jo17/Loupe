@@ -5,6 +5,12 @@ import { runDogfoodAxeScan } from '../core/a11y/dogfood';
 import { captureViewportMatrix } from '../core/capture/runner';
 import { computeVisualDiff } from '../core/diff/engine';
 import { getSimulatedCritique, requestVisionCritique } from '../core/ai/adapters';
+import {
+  saveRunToHistory,
+  loadRunsFromHistory,
+  saveBaselinesToStorage,
+  loadBaselinesFromStorage,
+} from '../core/storage/history';
 import { useSettingsStore } from './settingsStore';
 
 interface AuditState {
@@ -20,6 +26,8 @@ interface AuditState {
   commandPaletteOpen: boolean;
   shortcutsOpen: boolean;
   settingsOpen: boolean;
+  historyOpen: boolean;
+  routeManagerOpen: boolean;
   isSimulatingVisualShift: boolean;
 
   setTargetUrl: (url: string) => void;
@@ -32,6 +40,10 @@ interface AuditState {
   setCommandPaletteOpen: (open: boolean) => void;
   setShortcutsOpen: (open: boolean) => void;
   setSettingsOpen: (open: boolean) => void;
+  setHistoryOpen: (open: boolean) => void;
+  setRouteManagerOpen: (open: boolean) => void;
+  setHistory: (history: AuditRun[]) => void;
+  setActiveRun: (run: AuditRun | null) => void;
   toggleSimulateVisualShift: () => void;
 
   runAudit: (targetUrlOverride?: string) => Promise<void>;
@@ -45,14 +57,16 @@ export const useAuditStore = create<AuditState>((set, get) => ({
   routes: ['/'],
   activeRoute: '/',
   activeRun: null,
-  history: [],
-  baselines: {},
+  history: loadRunsFromHistory(),
+  baselines: loadBaselinesFromStorage(),
   selectedFinding: null,
   dogfoodResult: null,
   activeTab: 'matrix',
   commandPaletteOpen: false,
   shortcutsOpen: false,
   settingsOpen: false,
+  historyOpen: false,
+  routeManagerOpen: false,
   isSimulatingVisualShift: false,
 
   setTargetUrl: (targetUrl) => set({ targetUrl }),
@@ -77,6 +91,10 @@ export const useAuditStore = create<AuditState>((set, get) => ({
   setCommandPaletteOpen: (commandPaletteOpen) => set({ commandPaletteOpen }),
   setShortcutsOpen: (shortcutsOpen) => set({ shortcutsOpen }),
   setSettingsOpen: (settingsOpen) => set({ settingsOpen }),
+  setHistoryOpen: (historyOpen) => set({ historyOpen }),
+  setRouteManagerOpen: (routeManagerOpen) => set({ routeManagerOpen }),
+  setHistory: (history) => set({ history }),
+  setActiveRun: (activeRun) => set({ activeRun }),
   toggleSimulateVisualShift: () => {
     const next = !get().isSimulatingVisualShift;
     set({ isSimulatingVisualShift: next });
@@ -93,6 +111,7 @@ export const useAuditStore = create<AuditState>((set, get) => ({
       newBaselines[cap.deterministicName] = cap.dataUrl;
     }
     set({ baselines: newBaselines });
+    saveBaselinesToStorage(newBaselines);
     // Refresh diffs
     get().runAudit();
   },
@@ -231,6 +250,7 @@ async function executeAuditPipeline(
       }
     }
     set({ baselines: { ...baselines } });
+    saveBaselinesToStorage(baselines);
 
     // 4. BYOK Vision critique
     let aiCritiques = [];
@@ -267,9 +287,10 @@ async function executeAuditPipeline(
       aiCritiques,
     };
 
+    saveRunToHistory(completedRun);
     set((state: AuditState) => ({
       activeRun: completedRun,
-      history: [completedRun, ...state.history.slice(0, 9)],
+      history: [completedRun, ...state.history.filter((r) => r.id !== completedRun.id).slice(0, 19)],
     }));
   } catch (err: any) {
     console.error('Audit execution failure:', err);

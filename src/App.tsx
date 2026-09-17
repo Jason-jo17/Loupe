@@ -9,6 +9,8 @@ import { CommandPalette } from './components/CommandPalette';
 import { ShortcutsModal } from './components/ShortcutsModal';
 import { SettingsModal } from './components/SettingsModal';
 import { RegionInspectorModal } from './components/RegionInspectorModal';
+import { HistoryModal } from './components/HistoryModal';
+import { RouteManagerModal } from './components/RouteManagerModal';
 import { useAuditStore } from './store/auditStore';
 import { useSettingsStore } from './store/settingsStore';
 import {
@@ -222,6 +224,8 @@ export const App: React.FC = () => {
       <ShortcutsModal />
       <SettingsModal />
       <RegionInspectorModal />
+      <HistoryModal />
+      <RouteManagerModal />
     </div>
   );
 };

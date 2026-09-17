@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
-import { Layers, CheckCircle, XCircle, RefreshCw, Eye } from 'lucide-react';
+import { Layers, CheckCircle, XCircle, RefreshCw, Eye, ChevronsLeftRight } from 'lucide-react';
 import { useAuditStore } from '../store/auditStore';
 import { useSettingsStore } from '../store/settingsStore';
+import { WipeDiffSlider } from './WipeDiffSlider';
 
 export const VisualDiff: React.FC = () => {
   const { activeRun, baselines, saveCurrentAsBaseline } = useAuditStore();
   const { diffThresholdPercent, setDiffThresholdPercent } = useSettingsStore();
   const [selectedCaptureName, setSelectedCaptureName] = useState<string>('');
-  const [viewMode, setViewMode] = useState<'diff' | 'side-by-side'>('diff');
+  const [viewMode, setViewMode] = useState<'diff' | 'side-by-side' | 'split-wipe'>('diff');
 
   if (!activeRun || activeRun.captures.length === 0) {
     return (
@@ -124,17 +125,25 @@ export const VisualDiff: React.FC = () => {
             {/* View Mode Toggle */}
             <div className="flex rounded-lg border border-surface-border bg-surface p-1 text-xs">
               <button
+                onClick={() => setViewMode('split-wipe')}
+                className={`flex items-center gap-1 rounded px-3 py-1 font-medium transition-all ${
+                  viewMode === 'split-wipe' ? 'bg-teal-700 text-white font-bold' : 'text-zinc-700 dark:text-zinc-200 hover:bg-surface-sunken'
+                }`}
+              >
+                <ChevronsLeftRight className="h-3.5 w-3.5" /> Split Wipe
+              </button>
+              <button
                 onClick={() => setViewMode('diff')}
-                className={`flex items-center gap-1 rounded px-3 py-1 font-medium ${
-                  viewMode === 'diff' ? 'bg-brand-600 text-white' : 'text-zinc-600 dark:text-zinc-400'
+                className={`flex items-center gap-1 rounded px-3 py-1 font-medium transition-all ${
+                  viewMode === 'diff' ? 'bg-teal-700 text-white font-bold' : 'text-zinc-700 dark:text-zinc-200 hover:bg-surface-sunken'
                 }`}
               >
                 <Eye className="h-3.5 w-3.5" /> Heatmap Diff
               </button>
               <button
                 onClick={() => setViewMode('side-by-side')}
-                className={`flex items-center gap-1 rounded px-3 py-1 font-medium ${
-                  viewMode === 'side-by-side' ? 'bg-brand-600 text-white' : 'text-zinc-600 dark:text-zinc-400'
+                className={`flex items-center gap-1 rounded px-3 py-1 font-medium transition-all ${
+                  viewMode === 'side-by-side' ? 'bg-teal-700 text-white font-bold' : 'text-zinc-700 dark:text-zinc-200 hover:bg-surface-sunken'
                 }`}
               >
                 Side-by-Side
@@ -143,7 +152,12 @@ export const VisualDiff: React.FC = () => {
           </div>
 
           {/* Render Area */}
-          {viewMode === 'diff' ? (
+          {viewMode === 'split-wipe' ? (
+            <WipeDiffSlider
+              baselineUrl={baselineDataUrl || ''}
+              currentUrl={currentCapture?.dataUrl || ''}
+            />
+          ) : viewMode === 'diff' ? (
             <div className="relative overflow-hidden rounded-xl border border-surface-border bg-zinc-950 p-4 text-center">
               <div className="mb-2 text-xs text-zinc-400 font-mono">Diff Heatmap with Region Clusters</div>
               <div className="relative inline-block max-w-full">
