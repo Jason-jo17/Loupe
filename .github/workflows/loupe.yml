@@ -25,6 +25,12 @@ jobs:
       - name: Run TypeScript check
         run: npm run typecheck
 
+      - name: Run Vitest Unit Tests
+        run: npm test
+
+      - name: Build Web Bundle
+        run: npm run build
+
       - name: Run Loupe Headless Audit Gate
         run: node cli/loupe-ci.js run sample-config.yaml
 
