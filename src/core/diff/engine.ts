@@ -14,7 +14,7 @@ export function loadImageFromDataUrl(dataUrl: string): Promise<HTMLImageElement>
 /**
  * Cluster diff pixels into odiff-style bounding box regions
  */
-function clusterDiffPixelsToRegions(
+export function clusterDiffPixelsToRegions(
   diffBuffer: Uint8ClampedArray,
   width: number,
   height: number,
