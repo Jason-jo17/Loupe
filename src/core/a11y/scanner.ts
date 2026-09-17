@@ -3,7 +3,8 @@ import { AxeFinding, AxeImpact, BoundingBox } from '../types';
 
 export async function runAxeScanOnDocument(targetDoc: Document): Promise<AxeFinding[]> {
   try {
-    const results = await axe.run(targetDoc, {
+    const context = targetDoc.body || targetDoc.documentElement;
+    const results = await axe.run(context, {
       runOnly: {
         type: 'tag',
         values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'],
@@ -55,35 +56,79 @@ export async function runAxeScanOnDocument(targetDoc: Document): Promise<AxeFind
 }
 
 /**
- * Parses raw HTML string in an isolated DOM to run axe scan
+ * Parses raw HTML string in a same-realm sandbox container to run axe scan without cross-realm iframe errors
  */
 export async function runAxeScanOnHtmlString(htmlString: string): Promise<AxeFinding[]> {
-  const iframe = document.createElement('iframe');
-  iframe.style.position = 'fixed';
-  iframe.style.top = '-9999px';
-  iframe.style.left = '-9999px';
-  iframe.style.width = '1440px';
-  iframe.style.height = '900px';
-  iframe.style.visibility = 'hidden';
-  document.body.appendChild(iframe);
+  const container = document.createElement('div');
+  container.id = 'axe-isolated-sandbox';
+  container.style.position = 'fixed';
+  container.style.top = '-99999px';
+  container.style.left = '-99999px';
+  container.style.width = '1440px';
+  container.style.minHeight = '900px';
+  container.style.overflow = 'hidden';
+  container.style.pointerEvents = 'none';
+
+  // Extract body content or inject directly
+  const bodyMatch = htmlString.match(/<body[^>]*>([\s\S]*)<\/body>/i);
+  container.innerHTML = bodyMatch ? bodyMatch[1] : htmlString;
+  document.body.appendChild(container);
 
   try {
-    const doc = iframe.contentDocument || iframe.contentWindow?.document;
-    if (!doc) {
-      throw new Error('Unable to access iframe document for axe scan');
+    // Allow styles & layout to compute
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    const results = await axe.run(container, {
+      runOnly: {
+        type: 'tag',
+        values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'],
+      },
+    });
+
+    const findings: AxeFinding[] = [];
+
+    for (const violation of results.violations) {
+      for (let i = 0; i < violation.nodes.length; i++) {
+        const node = violation.nodes[i];
+        const selector = node.target.join(' ');
+
+        let boundingBox: BoundingBox | undefined;
+        try {
+          const el = container.querySelector(selector);
+          if (el) {
+            const rect = el.getBoundingClientRect();
+            boundingBox = {
+              x: Math.round(rect.x),
+              y: Math.round(rect.y),
+              width: Math.round(rect.width),
+              height: Math.round(rect.height),
+            };
+          }
+        } catch {
+          // Fallback if selector is complex
+        }
+
+        findings.push({
+          id: `${violation.id}-${i}-${Date.now().toString(36)}`,
+          ruleId: violation.id,
+          impact: (violation.impact as AxeImpact) || 'minor',
+          description: violation.description,
+          help: violation.help,
+          helpUrl: violation.helpUrl,
+          selector,
+          html: node.html,
+          boundingBox,
+        });
+      }
     }
 
-    doc.open();
-    doc.write(htmlString);
-    doc.close();
-
-    // Allow styles & layout to calculate
-    await new Promise((resolve) => setTimeout(resolve, 150));
-
-    return await runAxeScanOnDocument(doc);
+    return findings;
+  } catch (err) {
+    console.error('axe-core scanning failed:', err);
+    throw err;
   } finally {
-    if (iframe.parentNode) {
-      iframe.parentNode.removeChild(iframe);
+    if (container.parentNode) {
+      container.parentNode.removeChild(container);
     }
   }
 }

@@ -70,17 +70,17 @@ export function generateSelfContainedHtmlReport(run: AuditRun): string {
         ✓ Zero accessibility violations detected! WCAG 2.2 AA compliant.
        </div>`
     : run.findings.map((f) => `
-      <div style="border: 1px solid #e4e4e7; border-radius: 8px; padding: 16px; margin-bottom: 12px; background: #ffffff;">
+      <div class="finding-card" data-impact="${f.impact}" style="border: 1px solid #e4e4e7; border-radius: 8px; padding: 16px; margin-bottom: 12px; background: #ffffff;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
           <div>
             <span style="display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; text-transform: uppercase; ${getImpactBadgeStyle(f.impact)}">${f.impact}</span>
-            <strong style="margin-left: 8px; font-family: monospace;">${f.ruleId}</strong>
+            <strong style="margin-left: 8px; font-family: monospace;">${escapeHtml(f.ruleId)}</strong>
           </div>
-          <a href="${f.helpUrl}" target="_blank" style="color: #0284c7; font-size: 12px; text-decoration: underline;">Rule Docs ↗</a>
+          <a href="${f.helpUrl}" target="_blank" rel="noopener noreferrer" style="color: #0284c7; font-size: 12px; text-decoration: underline;">Rule Docs ↗</a>
         </div>
-        <p style="margin: 4px 0 8px 0; font-size: 14px; color: #18181b;">${f.description}</p>
+        <p class="finding-desc" style="margin: 4px 0 8px 0; font-size: 14px; color: #18181b;">${escapeHtml(f.description)}</p>
         <code style="display: block; background: #f4f4f5; padding: 8px; border-radius: 4px; font-size: 12px; overflow-x: auto; color: #09090b;">${escapeHtml(f.html)}</code>
-        <div style="margin-top: 6px; font-size: 12px; color: #71717a;">Selector: <code style="color: #0d9488;">${escapeHtml(f.selector)}</code></div>
+        <div class="finding-sel" style="margin-top: 6px; font-size: 12px; color: #71717a;">Selector: <code style="color: #0d9488;">${escapeHtml(f.selector)}</code></div>
       </div>
     `).join('');
 
@@ -98,11 +98,11 @@ export function generateSelfContainedHtmlReport(run: AuditRun): string {
   const capturesGalleryHtml = run.captures.map((c) => `
     <div style="border: 1px solid #e4e4e7; border-radius: 8px; overflow: hidden; background: #ffffff;">
       <div style="padding: 8px 12px; background: #f4f4f5; font-size: 12px; font-weight: 600; border-bottom: 1px solid #e4e4e7; display: flex; justify-content: space-between;">
-        <span>${c.viewport.name} (${c.viewport.width}×${c.viewport.height})</span>
+        <span>${escapeHtml(c.viewport.name)} (${c.viewport.width}×${c.viewport.height})</span>
         <span style="text-transform: capitalize; color: #71717a;">${c.theme}</span>
       </div>
-      <img src="${c.dataUrl}" alt="${c.deterministicName}" style="width: 100%; height: auto; display: block; max-height: 400px; object-fit: contain; background: #000;" />
-      <div style="padding: 6px 12px; font-size: 10px; font-family: monospace; color: #71717a;">${c.deterministicName}</div>
+      <img src="${c.dataUrl}" alt="${escapeHtml(c.deterministicName)}" style="width: 100%; height: auto; display: block; max-height: 400px; object-fit: contain; background: #000;" />
+      <div style="padding: 6px 12px; font-size: 10px; font-family: monospace; color: #71717a;">${escapeHtml(c.deterministicName)}</div>
     </div>
   `).join('');
 
@@ -123,6 +123,11 @@ export function generateSelfContainedHtmlReport(run: AuditRun): string {
     .section { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; margin-bottom: 24px; }
     .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
     h2 { margin-top: 0; border-bottom: 2px solid #f1f5f9; padding-bottom: 12px; font-size: 18px; }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; align-items: center; }
+    .filter-btn { border: 1px solid #cbd5e1; background: #ffffff; padding: 6px 14px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s ease; }
+    .filter-btn.active { background: #0f766e; color: #ffffff; border-color: #0f766e; }
+    .search-box { flex: 1; min-width: 220px; border: 1px solid #cbd5e1; padding: 8px 12px; border-radius: 6px; font-size: 13px; outline: none; }
+    .search-box:focus { border-color: #0f766e; }
   </style>
 </head>
 <body>
@@ -161,7 +166,19 @@ export function generateSelfContainedHtmlReport(run: AuditRun): string {
 
     <div class="section">
       <h2>Automated Accessibility Checks (axe-core WCAG 2.2 AA)</h2>
-      ${findingsListHtml}
+      
+      <div class="filter-bar">
+        <input type="text" id="report-search" class="search-box" placeholder="Filter findings by rule, selector, or keyword..." />
+        <button class="filter-btn active" data-filter="all">All (${data.summary.totalFindings})</button>
+        <button class="filter-btn" data-filter="critical">Critical (${data.summary.criticalFindings})</button>
+        <button class="filter-btn" data-filter="serious">Serious (${data.summary.seriousFindings})</button>
+        <button class="filter-btn" data-filter="moderate">Moderate (${data.summary.moderateFindings})</button>
+        <button class="filter-btn" data-filter="minor">Minor (${data.summary.minorFindings})</button>
+      </div>
+
+      <div id="findings-container">
+        ${findingsListHtml}
+      </div>
     </div>
 
     <div class="section">
@@ -176,6 +193,42 @@ export function generateSelfContainedHtmlReport(run: AuditRun): string {
       </div>
     </div>
   </div>
+
+  <script>
+    (function() {
+      var currentFilter = 'all';
+      var currentQuery = '';
+      var buttons = document.querySelectorAll('.filter-btn');
+      var searchInput = document.getElementById('report-search');
+      var cards = document.querySelectorAll('.finding-card');
+
+      function updateVisibility() {
+        cards.forEach(function(card) {
+          var impact = card.getAttribute('data-impact');
+          var text = card.textContent.toLowerCase();
+          var matchesFilter = (currentFilter === 'all' || impact === currentFilter);
+          var matchesSearch = (!currentQuery || text.indexOf(currentQuery) !== -1);
+          card.style.display = (matchesFilter && matchesSearch) ? 'block' : 'none';
+        });
+      }
+
+      buttons.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          buttons.forEach(function(b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          currentFilter = btn.getAttribute('data-filter');
+          updateVisibility();
+        });
+      });
+
+      if (searchInput) {
+        searchInput.addEventListener('input', function(e) {
+          currentQuery = e.target.value.toLowerCase().trim();
+          updateVisibility();
+        });
+      }
+    })();
+  </script>
 </body>
 </html>`;
 }

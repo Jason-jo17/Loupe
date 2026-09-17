@@ -111,18 +111,18 @@ export const App: React.FC = () => {
         {/* Empty State / Welcome Screen */}
         {!activeRun && (
           <div className="my-8 flex flex-col items-center justify-center rounded-2xl border border-surface-border bg-surface p-12 text-center shadow-sm">
-            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-500/10 text-brand-600">
+            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-teal-500/10 text-teal-700 dark:text-teal-400">
               <Monitor className="h-8 w-8" />
             </div>
-            <h2 className="text-2xl font-bold tracking-tight">Welcome to Loupe Desktop Studio</h2>
-            <p className="mt-2 max-w-lg text-sm text-zinc-500 dark:text-zinc-400">
+            <h2 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">Welcome to Loupe Desktop Studio</h2>
+            <p className="mt-2 max-w-lg text-sm text-zinc-700 dark:text-zinc-200">
               Audit local web apps without telemetry. Loupe drives headless browsers, captures multi-viewport matrices, verifies WCAG 2.2 AA accessibility, diffs visual regressions, and critiques UX heuristics.
             </p>
 
             <div className="mt-8 flex flex-wrap justify-center gap-4">
               <button
                 onClick={() => runDemoAudit()}
-                className="flex items-center gap-2 rounded-xl bg-brand-600 px-6 py-3 text-sm font-bold text-white shadow-md transition-all hover:bg-brand-700 hover:shadow-lg"
+                className="flex items-center gap-2 rounded-xl bg-teal-700 px-6 py-3 text-sm font-bold text-white shadow-md transition-all hover:bg-teal-800 hover:shadow-lg"
               >
                 <Play className="h-4 w-4" />
                 Run One-Click Demo Audit
@@ -131,21 +131,21 @@ export const App: React.FC = () => {
 
             <div className="mt-12 grid max-w-3xl grid-cols-1 md:grid-cols-3 gap-6 text-left">
               <div className="rounded-xl border border-surface-border bg-surface-sunken p-4">
-                <div className="text-teal-700 dark:text-teal-400 font-bold text-xs uppercase tracking-wider mb-1">Matrix Capture</div>
-                <div className="font-semibold text-sm">3 Viewports × 2 Themes</div>
-                <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-300">Mobile, Tablet, and Desktop across Light and Dark color schemes.</p>
+                <div className="text-teal-800 dark:text-teal-300 font-bold text-xs uppercase tracking-wider mb-1">Matrix Capture</div>
+                <div className="font-semibold text-sm text-zinc-900 dark:text-zinc-100">3 Viewports × 2 Themes</div>
+                <p className="mt-1 text-xs text-zinc-700 dark:text-zinc-200">Mobile, Tablet, and Desktop across Light and Dark color schemes.</p>
               </div>
 
               <div className="rounded-xl border border-surface-border bg-surface-sunken p-4">
-                <div className="text-teal-700 dark:text-teal-400 font-bold text-xs uppercase tracking-wider mb-1">Accessibility</div>
-                <div className="font-semibold text-sm">axe-core WCAG 2.2 AA</div>
-                <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-300">Rule IDs, severity tags, exact selectors, and fix suggestions.</p>
+                <div className="text-teal-800 dark:text-teal-300 font-bold text-xs uppercase tracking-wider mb-1">Accessibility</div>
+                <div className="font-semibold text-sm text-zinc-900 dark:text-zinc-100">axe-core WCAG 2.2 AA</div>
+                <p className="mt-1 text-xs text-zinc-700 dark:text-zinc-200">Rule IDs, severity tags, exact selectors, and fix suggestions.</p>
               </div>
 
               <div className="rounded-xl border border-surface-border bg-surface-sunken p-4">
-                <div className="text-teal-700 dark:text-teal-400 font-bold text-xs uppercase tracking-wider mb-1">Regression</div>
-                <div className="font-semibold text-sm">Pixel + Region Diffs</div>
-                <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-300">odiff-style bounding box clustering with configurable threshold gates.</p>
+                <div className="text-teal-800 dark:text-teal-300 font-bold text-xs uppercase tracking-wider mb-1">Regression</div>
+                <div className="font-semibold text-sm text-zinc-900 dark:text-zinc-100">Pixel + Region Diffs</div>
+                <p className="mt-1 text-xs text-zinc-700 dark:text-zinc-200">odiff-style bounding box clustering with configurable threshold gates.</p>
               </div>
             </div>
           </div>

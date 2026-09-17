@@ -40,7 +40,7 @@ export const CaptureMatrix: React.FC = () => {
             <button
               onClick={() => setSelectedViewport('all')}
               className={`rounded px-2.5 py-1 font-medium transition-all ${
-                selectedViewport === 'all' ? 'bg-surface shadow text-teal-800 dark:text-teal-300' : 'text-zinc-700 dark:text-zinc-300'
+                selectedViewport === 'all' ? 'bg-surface shadow text-teal-800 dark:text-teal-300 font-bold' : 'text-zinc-700 dark:text-zinc-300'
               }`}
             >
               All Viewports
@@ -48,7 +48,7 @@ export const CaptureMatrix: React.FC = () => {
             <button
               onClick={() => setSelectedViewport('desktop')}
               className={`flex items-center gap-1 rounded px-2.5 py-1 font-medium transition-all ${
-                selectedViewport === 'desktop' ? 'bg-surface shadow text-brand-700 dark:text-brand-300' : 'text-zinc-500'
+                selectedViewport === 'desktop' ? 'bg-surface shadow text-teal-800 dark:text-teal-300 font-bold' : 'text-zinc-700 dark:text-zinc-300'
               }`}
             >
               <Monitor className="h-3.5 w-3.5" /> Desktop
@@ -56,7 +56,7 @@ export const CaptureMatrix: React.FC = () => {
             <button
               onClick={() => setSelectedViewport('tablet')}
               className={`flex items-center gap-1 rounded px-2.5 py-1 font-medium transition-all ${
-                selectedViewport === 'tablet' ? 'bg-surface shadow text-brand-700 dark:text-brand-300' : 'text-zinc-500'
+                selectedViewport === 'tablet' ? 'bg-surface shadow text-teal-800 dark:text-teal-300 font-bold' : 'text-zinc-700 dark:text-zinc-300'
               }`}
             >
               <Tablet className="h-3.5 w-3.5" /> Tablet
@@ -64,7 +64,7 @@ export const CaptureMatrix: React.FC = () => {
             <button
               onClick={() => setSelectedViewport('mobile')}
               className={`flex items-center gap-1 rounded px-2.5 py-1 font-medium transition-all ${
-                selectedViewport === 'mobile' ? 'bg-surface shadow text-brand-700 dark:text-brand-300' : 'text-zinc-500'
+                selectedViewport === 'mobile' ? 'bg-surface shadow text-teal-800 dark:text-teal-300 font-bold' : 'text-zinc-700 dark:text-zinc-300'
               }`}
             >
               <Smartphone className="h-3.5 w-3.5" /> Mobile
@@ -76,7 +76,7 @@ export const CaptureMatrix: React.FC = () => {
             <button
               onClick={() => setSelectedTheme('all')}
               className={`rounded px-2.5 py-1 font-medium transition-all ${
-                selectedTheme === 'all' ? 'bg-surface shadow text-brand-700 dark:text-brand-300' : 'text-zinc-500'
+                selectedTheme === 'all' ? 'bg-surface shadow text-teal-800 dark:text-teal-300 font-bold' : 'text-zinc-700 dark:text-zinc-300'
               }`}
             >
               Both Themes
@@ -84,7 +84,7 @@ export const CaptureMatrix: React.FC = () => {
             <button
               onClick={() => setSelectedTheme('light')}
               className={`flex items-center gap-1 rounded px-2.5 py-1 font-medium transition-all ${
-                selectedTheme === 'light' ? 'bg-surface shadow text-brand-700 dark:text-brand-300' : 'text-zinc-500'
+                selectedTheme === 'light' ? 'bg-surface shadow text-teal-800 dark:text-teal-300 font-bold' : 'text-zinc-700 dark:text-zinc-300'
               }`}
             >
               <Sun className="h-3.5 w-3.5" /> Light
@@ -92,7 +92,7 @@ export const CaptureMatrix: React.FC = () => {
             <button
               onClick={() => setSelectedTheme('dark')}
               className={`flex items-center gap-1 rounded px-2.5 py-1 font-medium transition-all ${
-                selectedTheme === 'dark' ? 'bg-surface shadow text-brand-700 dark:text-brand-300' : 'text-zinc-500'
+                selectedTheme === 'dark' ? 'bg-surface shadow text-teal-800 dark:text-teal-300 font-bold' : 'text-zinc-700 dark:text-zinc-300'
               }`}
             >
               <Moon className="h-3.5 w-3.5" /> Dark
