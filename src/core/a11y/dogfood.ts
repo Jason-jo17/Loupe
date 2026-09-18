@@ -1,5 +1,6 @@
 import * as axe from 'axe-core';
 import { AxeFinding, AxeImpact, DogfoodResult } from '../types';
+import { evaluateWcag22Rules } from './wcag22';
 
 export async function runDogfoodAxeScan(): Promise<DogfoodResult> {
   try {
@@ -18,7 +19,7 @@ export async function runDogfoodAxeScan(): Promise<DogfoodResult> {
         violations.push({
           id: `dogfood-${v.id}-${i}`,
           ruleId: v.id,
-          impact: (v.impact as AxeImpact) || 'minor',
+          impact: (violation => (violation.impact as AxeImpact) || 'minor')(v),
           description: v.description,
           help: v.help,
           helpUrl: v.helpUrl,
@@ -26,6 +27,14 @@ export async function runDogfoodAxeScan(): Promise<DogfoodResult> {
           html: node.html,
         });
       }
+    }
+
+    // Include Loupe's own evaluation against WCAG 2.2 criteria
+    try {
+      const wcag22Self = evaluateWcag22Rules(document.body);
+      violations.push(...wcag22Self);
+    } catch {
+      // Non-fatal fallback
     }
 
     return {

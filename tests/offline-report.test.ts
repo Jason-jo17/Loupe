@@ -108,4 +108,15 @@ describe('Offline Report Self-Contained Integrity', () => {
     expect(html).toContain('data-impact="serious"');
     expect(html).toContain('function updateVisibility()');
   });
+
+  it('embeds interactive split-wipe diff slider with keyboard-accessible slider controls', () => {
+    const html = generateSelfContainedHtmlReport(sampleRun);
+
+    expect(html).toContain('class="split-wipe-container"');
+    expect(html).toContain('class="split-wipe-overlay"');
+    expect(html).toContain('class="split-wipe-divider"');
+    expect(html).toContain('role="slider"');
+    expect(html).toContain('aria-valuenow="50"');
+    expect(html).toContain('Interactive Split-Wipe Slider Controller');
+  });
 });

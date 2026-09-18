@@ -1,5 +1,6 @@
 import * as axe from 'axe-core';
 import { AxeFinding, AxeImpact, BoundingBox } from '../types';
+import { evaluateWcag22Rules } from './wcag22';
 
 export async function runAxeScanOnDocument(targetDoc: Document): Promise<AxeFinding[]> {
   try {
@@ -46,6 +47,14 @@ export async function runAxeScanOnDocument(targetDoc: Document): Promise<AxeFind
           boundingBox,
         });
       }
+    }
+
+    // Evaluate WCAG 2.2 Level AA additional criteria (Target Size & Focus Appearance)
+    try {
+      const wcag22Findings = evaluateWcag22Rules(context);
+      findings.push(...wcag22Findings);
+    } catch (e) {
+      console.warn('WCAG 2.2 rule evaluation non-fatal warning:', e);
     }
 
     return findings;
@@ -120,6 +129,14 @@ export async function runAxeScanOnHtmlString(htmlString: string): Promise<AxeFin
           boundingBox,
         });
       }
+    }
+
+    // Evaluate WCAG 2.2 Level AA additional criteria (Target Size & Focus Appearance)
+    try {
+      const wcag22Findings = evaluateWcag22Rules(container);
+      findings.push(...wcag22Findings);
+    } catch (e) {
+      console.warn('WCAG 2.2 rule evaluation non-fatal warning:', e);
     }
 
     return findings;

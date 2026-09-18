@@ -119,7 +119,7 @@ export const useAuditStore = create<AuditState>((set, get) => ({
   runDemoAudit: async () => {
     const { isSimulatingVisualShift } = get();
     // Load bundled sample site HTML directly
-    let sampleHtml = '';
+    let sampleHtml: string;
     try {
       const res = await fetch('/sample-site/index.html');
       sampleHtml = await res.text();
@@ -169,7 +169,7 @@ export const useAuditStore = create<AuditState>((set, get) => ({
       return;
     }
 
-    let htmlSource = '';
+    let htmlSource: string;
     try {
       const res = await fetch(target, { mode: 'cors' });
       htmlSource = await res.text();

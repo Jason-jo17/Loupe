@@ -1,8 +1,9 @@
 # Loupe Audit Configuration
 target:
-  url: "http://localhost:5173/sample-site/"
+  url: "http://localhost:5175/sample-site/"
   routes:
     - "/"
+    - "#details"
 
 viewports:
   - id: mobile

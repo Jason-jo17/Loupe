@@ -187,7 +187,12 @@ export function generateSelfContainedHtmlReport(run: AuditRun): string {
     </div>
 
     <div class="section">
-      <h2>Multi-Viewport & Theme Capture Matrix (Inline Screenshots)</h2>
+      <h2>Visual Regression &amp; Split-Wipe Diff</h2>
+      ${generateVisualDiffSectionHtml(run)}
+    </div>
+
+    <div class="section">
+      <h2>Multi-Viewport &amp; Theme Capture Matrix (Inline Screenshots)</h2>
       <div class="gallery">
         ${capturesGalleryHtml}
       </div>
@@ -227,10 +232,98 @@ export function generateSelfContainedHtmlReport(run: AuditRun): string {
           updateVisibility();
         });
       }
+
+      // Interactive Split-Wipe Slider Controller
+      document.querySelectorAll('.split-wipe-container').forEach(function(container) {
+        var overlay = container.querySelector('.split-wipe-overlay');
+        var divider = container.querySelector('.split-wipe-divider');
+        var isDragging = false;
+
+        function setPos(pct) {
+          pct = Math.max(0, Math.min(100, pct));
+          if (overlay) overlay.style.clipPath = 'inset(0 ' + (100 - pct) + '% 0 0)';
+          if (divider) {
+            divider.style.left = pct + '%';
+            divider.setAttribute('aria-valuenow', Math.round(pct));
+          }
+        }
+
+        function handlePointer(e) {
+          var rect = container.getBoundingClientRect();
+          var clientX = e.clientX !== undefined ? e.clientX : (e.touches && e.touches[0] ? e.touches[0].clientX : 0);
+          var x = clientX - rect.left;
+          setPos((x / rect.width) * 100);
+        }
+
+        if (divider) {
+          divider.addEventListener('pointerdown', function(e) {
+            isDragging = true;
+            if (divider.setPointerCapture) divider.setPointerCapture(e.pointerId);
+          });
+
+          window.addEventListener('pointermove', function(e) {
+            if (isDragging) handlePointer(e);
+          });
+
+          window.addEventListener('pointerup', function() {
+            isDragging = false;
+          });
+
+          divider.addEventListener('keydown', function(e) {
+            var cur = parseInt(divider.getAttribute('aria-valuenow') || '50', 10);
+            if (e.key === 'ArrowLeft') { setPos(cur - 5); e.preventDefault(); }
+            else if (e.key === 'ArrowRight') { setPos(cur + 5); e.preventDefault(); }
+            else if (e.key === 'Home') { setPos(0); e.preventDefault(); }
+            else if (e.key === 'End') { setPos(100); e.preventDefault(); }
+          });
+        }
+      });
     })();
   </script>
 </body>
 </html>`;
+}
+
+function generateVisualDiffSectionHtml(run: AuditRun): string {
+  const diffEntries = Object.entries(run.visualDiffs);
+  if (diffEntries.length === 0) {
+    return `<div style="padding: 16px; color: #64748b; font-style: italic;">No visual diffs computed for this run or run set initial baseline.</div>`;
+  }
+
+  return diffEntries.map(([name, diff]) => {
+    const currentCapture = run.captures.find(c => c.deterministicName === diff.currentName || c.id === diff.currentName);
+    const imgSrc = currentCapture?.dataUrl || diff.diffImageDataUrl || '';
+    const baselineSrc = diff.diffImageDataUrl || imgSrc;
+
+    return `
+      <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 18px; margin-bottom: 20px; background: #fafafa;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <div>
+            <strong style="font-size: 15px; font-family: monospace;">${escapeHtml(name)}</strong>
+            <span style="margin-left: 10px; font-size: 12px; padding: 3px 8px; border-radius: 4px; font-weight: bold; ${diff.passed ? 'background: #dcfce7; color: #166534;' : 'background: #fee2e2; color: #991b1b;'}">
+              ${diff.passed ? 'PASSED' : 'GATE FAILED'} (${diff.diffPercentage.toFixed(2)}% diff / threshold: ${diff.threshold.toFixed(2)}%)
+            </span>
+          </div>
+          <div style="font-size: 12px; color: #64748b;">
+            Diff Pixels: <strong>${diff.diffPixels.toLocaleString()}</strong> / Total: ${diff.totalPixels.toLocaleString()}
+          </div>
+        </div>
+
+        <!-- Interactive Split-Wipe Slider -->
+        <div class="split-wipe-container" style="position: relative; overflow: hidden; border-radius: 8px; border: 1px solid #cbd5e1; user-select: none; max-width: 800px; margin: 0 auto; background: #000;">
+          <img src="${baselineSrc}" style="display: block; width: 100%; height: auto; max-height: 450px; object-fit: contain;" alt="Baseline" />
+          <div class="split-wipe-overlay" style="position: absolute; inset: 0; overflow: hidden; clip-path: inset(0 50% 0 0);">
+            <img src="${imgSrc}" style="display: block; width: 100%; height: auto; max-height: 450px; object-fit: contain;" alt="Current" />
+          </div>
+          <div class="split-wipe-divider" role="slider" tabindex="0" aria-label="Split wipe position" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100" style="position: absolute; top: 0; bottom: 0; left: 50%; width: 4px; background: #0d9488; cursor: ew-resize; transform: translateX(-50%);">
+            <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 28px; height: 28px; background: #0f766e; border: 2px solid #ffffff; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #ffffff; font-size: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.3); pointer-events: none;">⬌</div>
+          </div>
+          <div style="position: absolute; bottom: 8px; left: 8px; background: rgba(0,0,0,0.75); color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 11px;">Current (${imgSrc ? 'Captured' : 'Diff'})</div>
+          <div style="position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.75); color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 11px;">Baseline</div>
+        </div>
+      </div>
+    `;
+  }).join('');
 }
 
 function getImpactBadgeStyle(impact: string): string {
@@ -254,3 +347,4 @@ function escapeHtml(str: string): string {
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#039;');
 }
+
