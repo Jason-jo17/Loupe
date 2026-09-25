@@ -1,0 +1,59 @@
+name: 🐛 Bug Report
+description: Report a reproducible bug or unexpected behavior in Loupe
+title: "fix: [Short summary of the bug]"
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this issue! Please provide as much detail as possible to help us reproduce and fix it.
+  - type: textarea
+    id: description
+    attributes:
+      label: Bug Description
+      description: A clear and concise description of what the bug is.
+      placeholder: When running visual diff on...
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      description: Step-by-step instructions to reproduce the problem.
+      placeholder: |
+        1. Run `npm run dev`
+        2. Set Target URL to '...'
+        3. Click 'Run Demo Audit'
+        4. See error in ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      description: What did you expect to happen instead?
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      options:
+        - macOS
+        - Windows
+        - Linux
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Loupe Version / Commit Hash
+      placeholder: e.g. 0.1.0 or main branch commit
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console / Terminal Output
+      description: Please paste any relevant error messages or logs.
+      render: shell

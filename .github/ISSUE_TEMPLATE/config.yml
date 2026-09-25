@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 💬 GitHub Discussions
+    url: https://github.com/Jason-jo17/Loupe/discussions
+    about: Ask questions, share ideas, and connect with other Loupe users.
+  - name: 🔒 Security Vulnerability Reporting
+    url: https://github.com/Jason-jo17/Loupe/security/policy
+    about: Responsible disclosure of security vulnerabilities.
