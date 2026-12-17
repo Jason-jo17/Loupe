@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { JSDOM } from 'jsdom';
 import { generateSelfContainedHtmlReport } from '../src/core/report/exporter';
 import { AuditRun } from '../src/core/types';
 
@@ -70,6 +71,42 @@ describe('Offline Report Self-Contained Integrity', () => {
       },
     ],
   };
+
+  it('restores the saved theme and toggles its pressed state and preference', () => {
+    const report = new JSDOM(generateSelfContainedHtmlReport(sampleRun), {
+      url: 'https://report.example/',
+      runScripts: 'dangerously',
+      beforeParse(window) { window.localStorage.setItem('loupe-report-theme', 'dark'); },
+    });
+    try {
+      const { document, localStorage } = report.window;
+      const button = document.getElementById('theme-toggle')!;
+      expect(document.documentElement.dataset.theme).toBe('dark');
+      expect(button.getAttribute('aria-pressed')).toBe('true');
+      button.click();
+      expect(document.documentElement.dataset.theme).toBe('light');
+      expect(button.getAttribute('aria-pressed')).toBe('false');
+      expect(localStorage.getItem('loupe-report-theme')).toBe('light');
+    } finally {
+      report.window.close();
+    }
+  });
+
+  it('keeps the theme control functional when offline storage is unavailable', () => {
+    const report = new JSDOM(generateSelfContainedHtmlReport(sampleRun), {
+      url: 'file:///loupe/report.html',
+      runScripts: 'dangerously',
+    });
+    try {
+      const { document } = report.window;
+      const button = document.getElementById('theme-toggle')!;
+      button.click();
+      expect(document.documentElement.dataset.theme).toBe('dark');
+      expect(button.getAttribute('aria-pressed')).toBe('true');
+    } finally {
+      report.window.close();
+    }
+  });
 
   it('produces completely offline-capable HTML with no external script or style requests', () => {
     const html = generateSelfContainedHtmlReport(sampleRun);

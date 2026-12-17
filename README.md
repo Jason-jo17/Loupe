@@ -33,7 +33,7 @@
   - Generates ranked UX heuristic critique tied to Nielsen-Norman heuristics and design principles.
   - **100% Privacy-First**: API keys are securely stored in the native OS keychain (never written to disk in plaintext and redacted from all reports and logs). Fully functional without an AI key for accessibility and visual diffing.
 - **📊 Offline Standalone Reports**:
-  - Export self-contained HTML reports with all screenshots, diffs, and findings embedded inline (`base64`). Opens offline in any standard browser without an internet connection.
+  - Export self-contained HTML reports with all screenshots, diffs, and findings embedded inline (`base64`). Opens offline in any standard browser without an internet connection. The report follows the system color scheme. Its Dark mode button remembers a reader’s choice when local storage is available.
   - Schema-stable JSON report export for programmatic parsing and dashboard ingestion.
 - **⚡ Headless CLI & CI Gates**:
   - Run headless audits locally or in CI pipelines: `loupe run sample-config.yaml`.
